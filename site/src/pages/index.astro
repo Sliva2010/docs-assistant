@@ -1,0 +1,304 @@
+---
+import answers from '../data/answers.json';
+
+const base = import.meta.env.BASE_URL;
+const tg = 'https://t.me/SLAVASDF';
+const chips = ['Сколько стоит моделирование бороды?', 'Можно оплатить картой?', 'Как отменить запись?', 'Есть парковка?', 'Делаете маникюр?'];
+const docs = [
+  { name: 'price.md', title: 'Прайс-лист', lines: ['Мужская стрижка — 1500 ₽', 'Борода — 900 ₽', 'Оплата: карта, СБП'] },
+  { name: 'rules.md', title: 'Правила', lines: ['Отмена за 3 часа', 'Опоздание до 15 минут', 'Гарантия 7 дней'] },
+  { name: 'about.md', title: 'О нас', lines: ['Красная, 120', 'Парковка во дворе', 'Сб 11:00–19:00'] },
+];
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ИИ-консультант для сайта: отвечает по вашим документам · демо</title>
+    <meta name="description" content="ИИ-консультант для сайта и Telegram: отвечает клиентам по документам компании со ссылкой на источник и не выдумывает." />
+    <link rel="icon" href={`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232f4bff'/><path d='M9 12h14M9 17h9' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>`} />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#top"><span class="dot"></span>Консультант</a>
+      <a class="btn btn-dark" href={tg}>Хочу такой</a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <p class="kicker" data-in>ИИ-консультант для сайта и Telegram</p>
+        <h1 data-split>Отвечает клиентам <em>по&nbsp;вашим документам.</em> И&nbsp;не&nbsp;выдумывает.</h1>
+        <p class="lead" data-in>Загрузите прайс, правила и FAQ — консультант ответит на «сколько стоит», «как отменить» и «где вы», покажет источник, а если ответа нет — честно скажет и соберёт заявку.</p>
+        <div class="actions" data-in>
+          <a class="btn btn-blue" href="#demo">Попробовать демо</a>
+          <a class="btn btn-line" href="https://github.com/Sliva2010/docs-assistant">Код на GitHub ↗</a>
+        </div>
+      </section>
+
+      <section class="demo" id="demo">
+        <div class="demo-side">
+          <p class="tag">Живое демо · база знаний барбершопа</p>
+          <h2>Спросите что-нибудь</h2>
+          <p>Ответы получены от GigaChat по четырём документам вымышленного барбершопа «Бритва». Нажмите на вопрос — или напишите свой.</p>
+          <div class="docs" aria-label="Документы в базе">
+            {docs.map((d) => (
+              <article class="doc" data-doc>
+                <b>{d.title}</b>
+                <span class="mono">{d.name}</span>
+                {d.lines.map((l) => <i>{l}</i>)}
+              </article>
+            ))}
+          </div>
+        </div>
+        <div class="chat" data-chat>
+          <div class="chat-head"><span class="av">Б</span><span><b>Консультант «Бритвы»</b><small>отвечаю по документам компании</small></span></div>
+          <div class="log" data-log aria-live="polite">
+            <div class="msg bot">Здравствуйте! Спросите про услуги, цены, запись или адрес.</div>
+          </div>
+          <div class="chips" data-chips>
+            {chips.map((c) => <button type="button" class="chip">{c}</button>)}
+          </div>
+          <form class="ask" data-form>
+            <input name="q" placeholder="Ваш вопрос…" autocomplete="off" maxlength="200" aria-label="Ваш вопрос" />
+            <button class="send" type="submit" aria-label="Отправить">→</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="how">
+        <h2 class="big">Как это работает</h2>
+        <ol class="flow">
+          <li data-step><span class="n">1</span><b>Документы</b><p>PDF, DOCX, Markdown. Загружаются в админке, повторная загрузка заменяет версию.</p></li>
+          <li data-step><span class="n">2</span><b>Поиск</b><p>Русская морфология: «бороды» = «борода», «сколько стоит» ведёт в прайс.</p></li>
+          <li data-step><span class="n">3</span><b>Проверка</b><p>Нет подходящего фрагмента — нейросеть не вызывается. Дешевле и без галлюцинаций.</p></li>
+          <li data-step><span class="n">4</span><b>Ответ</b><p>GigaChat отвечает только по найденному и ставит ссылку на источник [1].</p></li>
+        </ol>
+      </section>
+
+      <section class="why">
+        <div class="why-grid">
+          <article data-card><h3>Не выдумывает цены</h3><p>Модель видит только фрагменты ваших документов и обязана ответить «нет ответа», если данных не хватает.</p></article>
+          <article data-card><h3>Превращает вопросы в заявки</h3><p>На то, чего нет в базе, консультант предлагает оставить контакт. Заявка падает в админку и в Telegram.</p></article>
+          <article data-card><h3>Ставится одной строкой</h3><p>Виджет 9 КБ в Shadow DOM — не ломает стили сайта. Работает и как Telegram-бот.</p></article>
+          <article data-card><h3>Данные в России</h3><p>GigaChat от Сбера, сервер в российском облаке. Без зарубежных сервисов.</p></article>
+        </div>
+      </section>
+
+      <section class="code">
+        <h2>Подключение — одна строка</h2>
+        <pre><code>&lt;script src="https://ваш-сервер/static/widget.js"
+        data-title="Консультант" defer&gt;&lt;/script&gt;</code></pre>
+      </section>
+
+      <section class="cta">
+        <h2 class="big">Нужен такой для вашего бизнеса?</h2>
+        <p>Настрою под ваши документы, подключу к сайту и Telegram.</p>
+        <a class="btn btn-blue xl" href={tg}>Написать в Telegram</a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      Демо-проект <a href="https://sliva2010.github.io/">Вячеслава Маркешкина</a>. Барбершоп «Бритва» вымышленный. На сайте — записанные ответы GigaChat; в рабочей версии каждый вопрос обрабатывается на сервере.
+    </footer>
+
+    <script define:vars={{ answers }}>
+      window.__ANSWERS__ = answers;
+    </script>
+    <script>
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      import Lenis from 'lenis';
+
+      type Answer = { q: string; text: string; found: boolean; sources: { n: number; document: string; section: string }[] };
+      const answers: Answer[] = (window as any).__ANSWERS__;
+      const log = document.querySelector<HTMLElement>('[data-log]')!;
+      const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const words = (s: string) => new Set(s.toLowerCase().replace(/ё/g, 'е').match(/[а-яa-z0-9]{3,}/g)?.map((w) => w.slice(0, 5)) ?? []);
+
+      function find(q: string): Answer | null {
+        const qw = words(q);
+        let best: Answer | null = null;
+        let score = 0;
+        for (const a of answers) {
+          const aw = words(a.q);
+          const s = [...qw].filter((w) => aw.has(w)).length / Math.max(1, Math.min(qw.size, aw.size));
+          if (s > score) [best, score] = [a, s];
+        }
+        return score >= 0.5 ? best : null;
+      }
+
+      function bubble(cls: string, text: string) {
+        const el = document.createElement('div');
+        el.className = `msg ${cls}`;
+        el.textContent = text;
+        log.append(el);
+        log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' });
+        return el;
+      }
+
+      async function ask(q: string) {
+        bubble('me', q);
+        const typing = bubble('bot typing', 'Ищу в документах…');
+        await sleep(700 + Math.random() * 500);
+        typing.remove();
+        const a = find(q);
+        if (!a) {
+          const el = bubble('bot', 'В демо доступны вопросы-подсказки. В рабочей версии консультант найдёт ответ в ваших документах — или честно скажет, что его нет, и соберёт заявку.');
+          el.classList.add('muted');
+          return;
+        }
+        const el = bubble('bot', '');
+        for (const ch of a.text) {
+          el.textContent += ch;
+          if (Math.random() < 0.35) await sleep(12);
+        }
+        if (a.sources.length) {
+          const src = document.createElement('div');
+          src.className = 'src';
+          src.textContent = 'Источник: ' + a.sources.map((s) => `${s.document} · ${s.section}`).join(', ');
+          el.append(src);
+          document.querySelectorAll<HTMLElement>('[data-doc]').forEach((d) => d.classList.toggle('hit', a.sources.some((s) => d.textContent!.includes(s.document))));
+        }
+        if (!a.found) {
+          const lead = document.createElement('div');
+          lead.className = 'lead-form';
+          lead.innerHTML = '<span>Имя</span><span>Телефон или Telegram</span><b>Жду ответа</b>';
+          el.append(lead);
+        }
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('.chip').forEach((c) => (c.onclick = () => ask(c.textContent!)));
+      document.querySelector<HTMLFormElement>('[data-form]')!.onsubmit = (e) => {
+        e.preventDefault();
+        const input = (e.target as HTMLFormElement).q as HTMLInputElement;
+        const q = input.value.trim();
+        if (q.length > 1) {
+          input.value = '';
+          ask(q);
+        }
+      };
+
+      gsap.registerPlugin(ScrollTrigger);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const lenis = new Lenis({ lerp: 0.1 });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((t) => lenis.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+
+        const h1 = document.querySelector<HTMLElement>('[data-split]')!;
+        h1.innerHTML = h1.innerHTML.replace(/(<[^>]+>)|([^<\s]+)/g, (m, tag, word) => (tag ? tag : `<span class="w"><span>${word}</span></span>`));
+        gsap.timeline({ defaults: { ease: 'power4.out' } })
+          .from('.w > span', { yPercent: 110, duration: 1, stagger: 0.04 })
+          .from('[data-in]', { opacity: 0, y: 24, duration: 0.8, stagger: 0.1 }, '-=0.6');
+
+        gsap.from('[data-doc]', { x: -120, rotate: -8, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.demo', start: 'top 70%' } });
+        gsap.from('[data-chat]', { y: 80, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.demo', start: 'top 70%' } });
+        gsap.from('[data-step]', { y: 60, opacity: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.flow', start: 'top 80%' } });
+        gsap.fromTo('.flow', { '--line': 0 }, { '--line': 1, ease: 'none', scrollTrigger: { trigger: '.flow', start: 'top 75%', end: 'bottom 50%', scrub: true } });
+        gsap.from('[data-card]', { y: 60, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.why', start: 'top 80%' } });
+        gsap.utils.toArray<HTMLElement>('.big').forEach((el) => gsap.from(el, { y: 60, opacity: 0, duration: 1, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+
+        let started = false;
+        ScrollTrigger.create({ trigger: '.demo', start: 'top 55%', once: true, onEnter: () => { if (!started) { started = true; ask(answers[1]!.q); } } });
+      }
+    </script>
+
+    <style>
+      @font-face { font-family: 'Unbounded'; src: url('../assets/fonts/unbounded.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+      @font-face { font-family: 'Onest'; src: url('../assets/fonts/onest.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+      @font-face { font-family: 'JetBrains Mono'; src: url('../assets/fonts/jetbrainsmono.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+      :root {
+        --bg: #f2f1ee;
+        --ink: #0b0c10;
+        --muted: #5d6070;
+        --blue: #2f4bff;
+        --blue-soft: #e2e6ff;
+        --line: #d9d8d3;
+        --display: 'Unbounded', system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { background: var(--bg); color: var(--ink); font-family: 'Onest', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+      body { margin: 0; overflow-x: hidden; }
+      a { color: inherit; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+      .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 16px; text-decoration: none; border: 1px solid transparent; transition: transform 0.2s, box-shadow 0.3s; }
+      .btn:active { transform: scale(0.97); }
+      .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 12px 30px -10px rgb(47 75 255 / 0.7); }
+      .btn-blue:hover { box-shadow: 0 18px 40px -10px rgb(47 75 255 / 0.9); }
+      .btn-dark { background: var(--ink); color: #fff; min-height: 42px; padding: 0 18px; font-size: 14px; }
+      .btn-line { border-color: var(--ink); }
+      .xl { min-height: 64px; padding: 0 34px; font-size: 18px; }
+      .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 14px clamp(20px, 4vw, 48px); background: rgb(242 241 238 / 0.8); backdrop-filter: blur(12px); }
+      .brand { display: flex; align-items: center; gap: 10px; font: 800 18px var(--display); letter-spacing: -0.03em; text-decoration: none; }
+      .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 5px var(--blue-soft); }
+
+      section { padding: clamp(90px, 12vw, 160px) clamp(20px, 4vw, 48px) 0; max-width: 1320px; margin: 0 auto; }
+      .hero { min-height: 92svh; display: flex; flex-direction: column; justify-content: center; padding-top: 120px; }
+      .kicker, .tag { color: var(--blue); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; font-size: 13px; }
+      h1 { font: 800 clamp(42px, 7vw, 108px) / 0.98 var(--display); letter-spacing: -0.055em; margin: 18px 0 0; max-width: 15ch; }
+      h1 em { font-style: normal; color: var(--blue); }
+      :global(.w) { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.06em; }
+      :global(.w > span) { display: inline-block; }
+      .lead { max-width: 620px; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.55; color: var(--muted); margin-top: 28px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+      .demo { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+      .demo h2, .code h2 { font: 800 clamp(32px, 4vw, 56px) / 1.02 var(--display); letter-spacing: -0.045em; margin: 14px 0 16px; }
+      .demo-side > p:not(.tag) { color: var(--muted); font-size: 18px; line-height: 1.55; }
+      .docs { display: grid; gap: 10px; margin-top: 26px; }
+      .doc { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s; }
+      .doc .mono { font-size: 12px; color: var(--muted); }
+      .doc i { grid-column: 1 / -1; font-style: normal; color: var(--muted); font-size: 14px; }
+      :global(.doc.hit) { border-color: var(--blue); transform: translateX(8px); box-shadow: -6px 0 0 var(--blue); }
+      .chat { background: #fff; border-radius: 26px; border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgb(11 12 16 / 0.35); display: flex; flex-direction: column; height: 600px; overflow: hidden; }
+      .chat-head { display: flex; gap: 12px; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--line); line-height: 1.25; }
+      .chat-head small { display: block; color: var(--muted); font-size: 13px; }
+      .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font: 800 16px var(--display); }
+      .log { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+      :global(.msg) { max-width: 86%; padding: 11px 14px; border-radius: 16px; font-size: 15px; line-height: 1.45; white-space: pre-wrap; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+      :global(.msg.bot) { align-self: flex-start; background: #f1f1f4; border-bottom-left-radius: 4px; }
+      :global(.msg.me) { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+      :global(.msg.typing) { color: var(--muted); }
+      :global(.msg.muted) { color: var(--muted); }
+      :global(.src) { margin-top: 8px; padding-top: 8px; border-top: 1px solid #dfdfe6; font-size: 12px; color: var(--blue); }
+      :global(.lead-form) { display: grid; gap: 6px; margin-top: 10px; }
+      :global(.lead-form span) { border: 1px solid #dfdfe6; border-radius: 10px; padding: 9px 12px; color: #9a9caa; background: #fff; font-size: 13px; }
+      :global(.lead-form b) { background: var(--ink); color: #fff; border-radius: 10px; padding: 9px; text-align: center; font-size: 13px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 12px; }
+      .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 12px; font: 500 13px 'Onest', sans-serif; cursor: pointer; color: var(--ink); transition: border-color 0.2s, background-color 0.2s; }
+      .chip:hover { border-color: var(--blue); background: var(--blue-soft); }
+      .ask { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+      .ask input { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: 15px 'Onest', sans-serif; outline: none; }
+      .ask input:focus { border-color: var(--blue); }
+      .send { border: 0; border-radius: 12px; background: var(--blue); color: #fff; width: 48px; font-size: 18px; cursor: pointer; }
+
+      .big { font: 800 clamp(40px, 6vw, 92px) / 0.98 var(--display); letter-spacing: -0.055em; margin: 0 0 48px; max-width: 16ch; }
+      .flow { --line: 0; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; position: relative; }
+      .flow::before { content: ''; position: absolute; left: 24px; right: 24px; top: 24px; height: 2px; background: var(--blue); transform: scaleX(var(--line)); transform-origin: left; }
+      .flow li { position: relative; padding-top: 70px; }
+      .n { position: absolute; top: 0; left: 0; width: 50px; height: 50px; border-radius: 50%; background: var(--bg); border: 2px solid var(--blue); color: var(--blue); display: grid; place-items: center; font: 800 18px var(--display); }
+      .flow b { font: 700 22px var(--display); letter-spacing: -0.03em; }
+      .flow p { color: var(--muted); line-height: 1.55; }
+      .why-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .why-grid article { background: var(--ink); color: #fff; border-radius: 24px; padding: clamp(26px, 3vw, 40px); min-height: 240px; display: flex; flex-direction: column; justify-content: flex-end; }
+      .why-grid article:nth-child(2) { background: var(--blue); }
+      .why-grid h3 { font: 800 clamp(24px, 2.6vw, 34px) / 1.05 var(--display); letter-spacing: -0.04em; margin: 0 0 12px; }
+      .why-grid p { color: rgb(255 255 255 / 0.75); line-height: 1.55; margin: 0; }
+      pre { background: var(--ink); color: #d7dbe2; border-radius: 20px; padding: 28px; overflow-x: auto; font: 15px/1.7 'JetBrains Mono', monospace; }
+      .cta { text-align: center; padding-bottom: 120px; }
+      .cta .big { margin: 0 auto 18px; }
+      .cta p { color: var(--muted); font-size: 19px; margin-bottom: 30px; }
+      .foot { border-top: 1px solid var(--line); padding: 30px clamp(20px, 4vw, 48px); color: var(--muted); font-size: 14px; line-height: 1.6; }
+      @media (max-width: 900px) {
+        .demo { grid-template-columns: 1fr; }
+        .flow { grid-template-columns: 1fr 1fr; row-gap: 30px; }
+        .flow::before { display: none; }
+        .why-grid { grid-template-columns: 1fr; }
+        .chat { height: 540px; }
+      }
+    </style>
+  </body>
+</html>
