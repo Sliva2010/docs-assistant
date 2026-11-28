@@ -40,8 +40,17 @@ async def main() -> None:
     out = []
     for q in QUESTIONS:
         a = await assistant.ask(q)
-        out.append({"q": q, "text": a.text, "found": a.found, "mode": a.mode,
-                    "sources": [{"n": s.n, "document": s.document, "section": s.section.split(" / ")[-1]} for s in a.sources]})
+        out.append(
+            {
+                "q": q,
+                "text": a.text,
+                "found": a.found,
+                "mode": a.mode,
+                "sources": [
+                    {"n": s.n, "document": s.document, "section": s.section.split(" / ")[-1]} for s in a.sources
+                ],
+            }
+        )
         print(a.mode, a.found, "|", q, "→", a.text[:90])
     target = ROOT / "site" / "src" / "data" / "answers.json"
     target.parent.mkdir(parents=True, exist_ok=True)
