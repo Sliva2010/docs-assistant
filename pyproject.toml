@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docs-assistant"
+version = "1.0.0"
+description = "ИИ-консультант по документам компании: виджет на сайт, ответы с источниками, заявки"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.0",
+    "uvicorn==0.54.0",
+    "python-multipart==0.0.34",
+    "pydantic-settings==2.16.3",
+    "httpx==0.28.1",
+    "certifi",
+    "pypdf==7.1.1",
+    "python-docx==1.2.0",
+    "snowballstemmer==3.1.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "ruff==0.17.6"]
+
+[tool.setuptools]
+packages = ["docs_assistant"]
+
+[tool.setuptools.package-data]
+docs_assistant = ["static/*", "certs/*.pem"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S"]
+ignore = ["RUF001", "RUF002", "RUF003", "S101", "S105", "S106"]

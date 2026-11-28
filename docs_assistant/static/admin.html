@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>База знаний ассистента</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #fafafa; color: #111; }
+    main { max-width: 880px; margin: 0 auto; padding: 48px 20px; display: grid; gap: 28px; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -.02em; } h2 { font-size: 16px; margin: 0 0 12px; }
+    section { background: #fff; border: 1px solid #e8e8e8; border-radius: 14px; padding: 20px; }
+    input, button { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #ddd; }
+    button { background: #111; color: #fff; border-color: #111; cursor: pointer; }
+    button.ghost { background: #fff; color: #b42318; border-color: #f0c7c2; padding: 6px 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    td, th { text-align: left; padding: 10px 8px; border-top: 1px solid #f0f0f0; vertical-align: top; }
+    th { color: #777; font-weight: 500; border-top: 0; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .muted { color: #777; font-size: 13px; } #status { min-height: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>База знаний ассистента</h1>
+    <section class="row">
+      <input id="token" type="password" placeholder="Токен администратора" aria-label="Токен администратора" style="flex:1" />
+      <button id="login">Войти</button>
+    </section>
+    <section>
+      <h2>Загрузить документ</h2>
+      <div class="row">
+        <input id="file" type="file" accept=".pdf,.docx,.md,.txt" aria-label="Файл" />
+        <button id="upload">Загрузить</button>
+      </div>
+      <p class="muted">PDF, DOCX, Markdown или TXT до 10 МБ. Файл с тем же именем заменит старую версию.</p>
+      <p id="status" class="muted" role="status"></p>
+    </section>
+    <section><h2>Документы</h2><table id="docs"></table></section>
+    <section><h2>Заявки, на которые ассистент не нашёл ответ</h2><table id="leads"></table></section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const auth = () => ({ Authorization: `Bearer ${sessionStorage.token || ''}` });
+    const cell = (text) => { const td = document.createElement('td'); td.textContent = text; return td; };
+    const status = (text) => { $('status').textContent = text; };
+
+    async function load() {
+      const [docs, leads] = await Promise.all(['/api/documents', '/api/leads'].map((u) => fetch(u, { headers: auth() })));
+      if (docs.status === 401) { status('Введите верный токен администратора'); return; }
+      const d = $('docs'); d.replaceChildren();
+      d.insertAdjacentHTML('beforeend', '<tr><th>Файл</th><th>Фрагментов</th><th>Символов</th><th></th></tr>');
+      for (const doc of await docs.json()) {
+        const tr = document.createElement('tr');
+        tr.append(cell(doc.name), cell(doc.chunks), cell(doc.chars));
+        const td = document.createElement('td'); const b = document.createElement('button');
+        b.className = 'ghost'; b.textContent = 'Удалить';
+        b.onclick = async () => { await fetch(`/api/documents/${doc.id}`, { method: 'DELETE', headers: auth() }); load(); };
+        td.append(b); tr.append(td); d.append(tr);
+      }
+      const l = $('leads'); l.replaceChildren();
+      l.insertAdjacentHTML('beforeend', '<tr><th>Когда</th><th>Имя</th><th>Контакт</th><th>Вопрос</th></tr>');
+      for (const lead of await leads.json()) {
+        const tr = document.createElement('tr');
+        tr.append(cell(lead.created_at.replace('T', ' ').slice(0, 16)), cell(lead.name), cell(lead.contact), cell(lead.question));
+        l.append(tr);
+      }
+    }
+
+    $('login').onclick = () => { sessionStorage.token = $('token').value; status(''); load(); };
+    $('upload').onclick = async () => {
+      const file = $('file').files[0]; if (!file) return status('Выберите файл');
+      const body = new FormData(); body.append('file', file);
+      status('Загружаю…');
+      const r = await fetch('/api/documents', { method: 'POST', headers: auth(), body });
+      const data = await r.json();
+      status(r.ok ? `Готово: ${data.name}, ${data.chunks} фрагментов` : data.detail);
+      load();
+    };
+    if (sessionStorage.token) load();
+  </script>
+</body>
+</html>
